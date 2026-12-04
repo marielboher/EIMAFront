@@ -90,7 +90,7 @@ export function RecoverPasswordPage() {
 
         <form onSubmit={onSubmit} noValidate>
           <div className={touched && error ? 'field fieldErr' : 'field'}>
-            <label htmlFor="correo">Correo electrónico</label>
+            <label htmlFor="correo">Correo electrónico *</label>
             <input
               id="correo"
               type="email"

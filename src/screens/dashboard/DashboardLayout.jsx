@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { getSessionInfo } from '../../lib/authStorage'
+import { navItemsForRol } from './dashboardAccess'
 import './dashboardLayout.css'
 
-/** Contenedor del dashboard para super_admin (barra lateral + área principal). */
+/** Contenedor del dashboard con barra lateral filtrada por rol. */
 export function DashboardSuperShell({ children }) {
   const location = useLocation()
+  const session = getSessionInfo()
+  const navItems = navItemsForRol(session?.rol)
   const [navOpen, setNavOpen] = useState(false)
 
   useEffect(() => {
@@ -48,36 +52,15 @@ export function DashboardSuperShell({ children }) {
         </div>
 
         <nav id="dash-nav-panel" className={`dashNav${navOpen ? ' isOpen' : ''}`}>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/personas">
-            Directorio (ABM)
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/roles">
-            Gestión de roles
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/alumnos">
-            Alumnos
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/profesores">
-            Profesores
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/colaboradores">
-            Colaboradores
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/inscripciones">
-            Inscripciones
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/materias">
-            Materias
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/aulas">
-            Aulas
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/asignaciones">
-            Asignaciones de aula
-          </NavLink>
-          <NavLink className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`} to="/dashboard/indicadores">
-            Indicadores del mes
-          </NavLink>
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              className={({ isActive }) => `dashNavLink${isActive ? ' active' : ''}`}
+              to={item.to}
+            >
+              {item.label}
+            </NavLink>
+          ))}
         </nav>
       </aside>
 

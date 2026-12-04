@@ -349,7 +349,7 @@ export function PersonaForm({ persona, onClose }) {
             <div className="panelTitle">{isEditing ? 'Editar Persona' : 'Alta de Persona'}</div>
             <div className="panelSub">
               {isEditing
-                ? `Modificando los datos de ${persona.nombre} ${persona.apellido}`
+                ? `Modificando los datos de ${persona.nombre} ${persona.apellido}. El rol se gestiona en Gestión de roles.`
                 : 'Completá los campos obligatorios para registrar una nueva persona.'}
             </div>
           </div>
@@ -390,17 +390,19 @@ export function PersonaForm({ persona, onClose }) {
               <input name="email" type="email" value={formData.email} onChange={handleChange} onBlur={handleBlur} className={getInputClass('email')} placeholder="ejemplo@correo.com" />
               {renderError('email')}
             </div>
-            <div className="formGroup full-width">
-              <label>Rol Asignado *</label>
-              <select name="rol" value={formData.rol} onChange={handleChange} onBlur={handleBlur} className={getSelectClass('rol')} disabled={isEditing}>
-                <option value="" disabled>Seleccioná un rol…</option>
-                <option value="super_admin">Super Administrador</option>
-                <option value="alumno">Alumno</option>
-                <option value="profesor">Profesor</option>
-                <option value="administrativo">Administrativo</option>
-              </select>
-              {renderError('rol')}
-            </div>
+            {!isEditing ? (
+              <div className="formGroup full-width">
+                <label>Rol Asignado *</label>
+                <select name="rol" value={formData.rol} onChange={handleChange} onBlur={handleBlur} className={getSelectClass('rol')}>
+                  <option value="" disabled>Seleccioná un rol…</option>
+                  <option value="super_admin">Super Administrador</option>
+                  <option value="alumno">Alumno</option>
+                  <option value="profesor">Profesor</option>
+                  <option value="administrativo">Administrativo</option>
+                </select>
+                {renderError('rol')}
+              </div>
+            ) : null}
           </div>
 
           {/* ── ALUMNO ── */}
@@ -475,7 +477,7 @@ export function PersonaForm({ persona, onClose }) {
                     <table className="materiasTable">
                       <thead>
                         <tr>
-                          <th>Materia</th>
+                          <th>Materia *</th>
                           <th>Valor / hora ($)</th>
                           <th>Cant. alumnos</th>
                           <th>Cant. horas</th>

@@ -5,7 +5,6 @@ import { RegisterPage } from '../screens/auth/RegisterPage.jsx'
 import { LoginPage } from '../screens/auth/LoginPage.jsx'
 import { DashboardRoot } from '../screens/dashboard/DashboardRoot.jsx'
 import { DashboardIndex, DashboardCatchAll } from '../screens/dashboard/DashboardIndex.jsx'
-import { DashboardPlaceholder } from '../screens/dashboard/DashboardPlaceholder.jsx'
 import { MateriasDashboard } from '../screens/admin/materias/MateriasDashboard.jsx'
 import { AulasDashboard } from '../screens/admin/aulas/AulasDashboard.jsx'
 import { AsignacionesDashboard } from '../screens/admin/asignaciones/AsignacionesDashboard.jsx'
@@ -20,6 +19,9 @@ import { ForbiddenPage } from '../screens/errors/ForbiddenPage.jsx'
 import { ProfilePage } from '../screens/profile/ProfilePage.jsx'
 import { RequireAuth } from './RequireAuth.jsx'
 import { RequireRole } from './RequireRole.jsx'
+
+const ROLES_STAFF = ['super_admin', 'administrativo']
+const ROLES_STAFF_Y_PROFESOR = ['super_admin', 'administrativo', 'profesor']
 
 export const router = createBrowserRouter([
   {
@@ -89,7 +91,7 @@ export const router = createBrowserRouter([
           {
             path: 'personas',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <PersonasDashboard />
               </RequireRole>
             ),
@@ -97,7 +99,7 @@ export const router = createBrowserRouter([
           {
             path: 'alumnos',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
                 <DashboardPersonasByRol title="Alumnos" rolNombre="alumno" />
               </RequireRole>
             ),
@@ -105,7 +107,7 @@ export const router = createBrowserRouter([
           {
             path: 'profesores',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <DashboardPersonasByRol title="Profesores" rolNombre="profesor" />
               </RequireRole>
             ),
@@ -113,7 +115,7 @@ export const router = createBrowserRouter([
           {
             path: 'colaboradores',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <DashboardPersonasByRol title="Colaboradores" rolNombre="administrativo" />
               </RequireRole>
             ),
@@ -121,7 +123,7 @@ export const router = createBrowserRouter([
           {
             path: 'materias',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
                 <MateriasDashboard />
               </RequireRole>
             ),
@@ -129,7 +131,7 @@ export const router = createBrowserRouter([
           {
             path: 'aulas',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <AulasDashboard />
               </RequireRole>
             ),
@@ -137,7 +139,7 @@ export const router = createBrowserRouter([
           {
             path: 'asignaciones',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
                 <AsignacionesDashboard />
               </RequireRole>
             ),
@@ -145,7 +147,7 @@ export const router = createBrowserRouter([
           {
             path: 'indicadores',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <InformeAsignacionesPage />
               </RequireRole>
             ),
@@ -153,7 +155,7 @@ export const router = createBrowserRouter([
           {
             path: 'inscripciones',
             element: (
-              <RequireRole role="super_admin" redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <InscripcionesDashboard />
               </RequireRole>
             ),

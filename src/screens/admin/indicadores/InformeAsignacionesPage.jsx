@@ -269,12 +269,17 @@ export function InformeAsignacionesPage() {
               checked={comparar}
               onChange={(e) => setComparar(e.target.checked)}
             />
-            <span>Comparar vs. mes anterior</span>
+            <span>
+              {periodoTipo === 'ultimos3meses'
+                ? 'Comparar vs. periodo anterior'
+                : 'Comparar vs. mes anterior'}
+            </span>
           </label>
         </div>
         {periodoTipo === 'ultimos3meses' ? (
           <p className="informesNota">
-            En últimos 3 meses los conteos se suman y el SLA y el TME se recalculan sobre el trimestre.
+            En últimos 3 meses: creadas y cerradas se suman; abiertas al cierre se toman al último día del trimestre
+            (no se suman por mes). SLA y TME se recalculan sobre el conjunto del trimestre.
             {comparar ? ' El comparativo usa el bloque de 3 meses inmediato anterior.' : ''}
           </p>
         ) : null}

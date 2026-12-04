@@ -1,7 +1,14 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { clearSession, getAccessToken, getSessionInfo } from '../lib/authStorage'
 
-export function RequireRole({ role, children, redirectTo }) {
+/**
+ * @param {object} props
+ * @param {string} [props.role] Rol único permitido (compat).
+ * @param {string[]} [props.roles] Lista de roles permitidos.
+ * @param {string} [props.redirectTo]
+ * @param {import('react').ReactNode} props.children
+ */
+export function RequireRole({ role, roles, children, redirectTo }) {
   const location = useLocation()
   const session = getSessionInfo()
   const currentRole = String(session?.rol ?? '').toLowerCase()
@@ -26,10 +33,14 @@ export function RequireRole({ role, children, redirectTo }) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
-  if (role && currentRole !== String(role).toLowerCase()) {
+  const allowed = [
+    ...(Array.isArray(roles) ? roles : []),
+    ...(role ? [role] : []),
+  ].map((r) => String(r).toLowerCase())
+
+  if (allowed.length > 0 && !allowed.includes(currentRole)) {
     return <Navigate to={redirectTo ?? '/403'} replace />
   }
 
   return children
 }
-

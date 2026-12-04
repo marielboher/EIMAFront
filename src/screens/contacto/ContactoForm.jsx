@@ -175,7 +175,7 @@ export function ContactoForm({ embedded = false }) {
         <form onSubmit={onSubmit} noValidate>
           <div className="grid2">
             <div className={fieldClass(touched.nombre, errors.nombre)}>
-              <label htmlFor="contacto-nombre">Nombre</label>
+              <label htmlFor="contacto-nombre">Nombre *</label>
               <input
                 id="contacto-nombre"
                 name="nombre"
@@ -188,7 +188,7 @@ export function ContactoForm({ embedded = false }) {
               {touched.nombre && errors.nombre ? <div className="emsg">{errors.nombre}</div> : null}
             </div>
             <div className={fieldClass(touched.apellido, errors.apellido)}>
-              <label htmlFor="contacto-apellido">Apellido</label>
+              <label htmlFor="contacto-apellido">Apellido *</label>
               <input
                 id="contacto-apellido"
                 name="apellido"
@@ -204,7 +204,7 @@ export function ContactoForm({ embedded = false }) {
 
           <div className="grid2">
             <div className={fieldClass(touched.email, errors.email)}>
-              <label htmlFor="contacto-email">Correo electrónico</label>
+              <label htmlFor="contacto-email">Correo electrónico *</label>
               <input
                 id="contacto-email"
                 name="email"
@@ -218,7 +218,7 @@ export function ContactoForm({ embedded = false }) {
               {touched.email && errors.email ? <div className="emsg">{errors.email}</div> : null}
             </div>
             <div className={fieldClass(touched.telefono, errors.telefono)}>
-              <label htmlFor="contacto-telefono">Teléfono</label>
+              <label htmlFor="contacto-telefono">Teléfono *</label>
               <input
                 id="contacto-telefono"
                 name="telefono"
@@ -234,7 +234,7 @@ export function ContactoForm({ embedded = false }) {
           </div>
 
           <div className={fieldClass(touched.area, errors.area)}>
-            <label htmlFor="contacto-area">Área</label>
+            <label htmlFor="contacto-area">Área *</label>
             <select
               id="contacto-area"
               name="area"
@@ -255,7 +255,7 @@ export function ContactoForm({ embedded = false }) {
           </div>
 
           <div className={fieldClass(touched.materiaId, errors.materiaId)}>
-            <label htmlFor="contacto-materia-id">Materia</label>
+            <label htmlFor="contacto-materia-id">Materia *</label>
             <select
               id="contacto-materia-id"
               name="materiaId"
@@ -276,7 +276,7 @@ export function ContactoForm({ embedded = false }) {
           </div>
 
           <div className={fieldClass(touched.asunto, errors.asunto)}>
-            <label htmlFor="contacto-asunto">Asunto</label>
+            <label htmlFor="contacto-asunto">Asunto *</label>
             <select
               id="contacto-asunto"
               name="asunto"
@@ -296,7 +296,7 @@ export function ContactoForm({ embedded = false }) {
           </div>
 
           <div className={fieldClass(touched.mensaje, errors.mensaje)}>
-            <label htmlFor="contacto-mensaje">Mensaje</label>
+            <label htmlFor="contacto-mensaje">Mensaje *</label>
             <textarea
               id="contacto-mensaje"
               name="mensaje"

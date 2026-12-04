@@ -252,7 +252,7 @@ export function RegisterPage() {
         <form onSubmit={onSubmit} noValidate>
           <div className="grid2">
             <div className={fieldClass('nombre')}>
-              <label htmlFor="nombre">Nombre</label>
+              <label htmlFor="nombre">Nombre *</label>
               <input
                 id="nombre"
                 value={values.nombre}
@@ -267,7 +267,7 @@ export function RegisterPage() {
             </div>
 
             <div className={fieldClass('apellido')}>
-              <label htmlFor="apellido">Apellido</label>
+              <label htmlFor="apellido">Apellido *</label>
               <input
                 id="apellido"
                 value={values.apellido}
@@ -283,7 +283,7 @@ export function RegisterPage() {
           </div>
 
           <div className={fieldClass('correo')}>
-            <label htmlFor="correo">Correo electrónico</label>
+            <label htmlFor="correo">Correo electrónico *</label>
             <input
               id="correo"
               type="email"
@@ -299,7 +299,7 @@ export function RegisterPage() {
 
           <div className="grid2">
             <div className={fieldClass('dni')}>
-              <label htmlFor="dni">DNI / Documento</label>
+              <label htmlFor="dni">DNI / Documento *</label>
               <input
                 id="dni"
                 value={values.dni}
@@ -313,7 +313,7 @@ export function RegisterPage() {
             </div>
 
             <div className={fieldClass('telefono')}>
-              <label htmlFor="telefono">Teléfono</label>
+              <label htmlFor="telefono">Teléfono *</label>
               <input
                 id="telefono"
                 value={values.telefono}
@@ -330,7 +330,7 @@ export function RegisterPage() {
           </div>
 
           <div className={fieldClass('direccion')}>
-            <label htmlFor="direccion">Dirección</label>
+            <label htmlFor="direccion">Dirección *</label>
             <input
               id="direccion"
               value={values.direccion}
@@ -345,7 +345,7 @@ export function RegisterPage() {
           </div>
 
           <div className={fieldClass('contrasena')}>
-            <label htmlFor="contrasena">Contraseña</label>
+            <label htmlFor="contrasena">Contraseña *</label>
             <input
               id="contrasena"
               type="password"
@@ -371,7 +371,7 @@ export function RegisterPage() {
           </div>
 
           <div className={fieldClass('confirmarContrasena')}>
-            <label htmlFor="confirmarContrasena">Confirmar contraseña</label>
+            <label htmlFor="confirmarContrasena">Confirmar contraseña *</label>
             <input
               id="confirmarContrasena"
               type="password"
