@@ -107,7 +107,7 @@ export function ResetPasswordPage() {
 
         <form onSubmit={onSubmit} noValidate>
           <div className={!touched.nueva ? 'field' : errors.nueva ? 'field fieldErr' : 'field fieldOk'}>
-            <label htmlFor="nueva">Nueva contraseña</label>
+            <label htmlFor="nueva">Nueva contraseña *</label>
             <input
               id="nueva"
               type="password"
@@ -123,7 +123,7 @@ export function ResetPasswordPage() {
           <div
             className={!touched.confirmar ? 'field' : errors.confirmar ? 'field fieldErr' : 'field fieldOk'}
           >
-            <label htmlFor="confirmar">Confirmar contraseña</label>
+            <label htmlFor="confirmar">Confirmar contraseña *</label>
             <input
               id="confirmar"
               type="password"

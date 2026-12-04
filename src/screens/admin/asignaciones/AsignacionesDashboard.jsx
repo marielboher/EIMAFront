@@ -297,7 +297,7 @@ export function AsignacionesDashboard() {
     const nombre = await inputDialog({
       title: 'Guardar vista',
       text: 'Se guardan los filtros y el orden actuales con el nombre que elijas.',
-      inputLabel: 'Nombre de la vista',
+      inputLabel: 'Nombre de la vista *',
       inputPlaceholder: 'Mi vista diaria',
       inputValue: vistaActual?.nombre ?? '',
       confirmText: 'Guardar',

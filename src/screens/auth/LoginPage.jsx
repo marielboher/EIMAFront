@@ -156,7 +156,7 @@ export function LoginPage() {
 
         <form onSubmit={onSubmit} noValidate>
           <div className={fieldClass('correo')}>
-            <label htmlFor="correo">Correo electrónico</label>
+            <label htmlFor="correo">Correo electrónico *</label>
             <input
               id="correo"
               type="email"
@@ -170,7 +170,7 @@ export function LoginPage() {
           </div>
 
           <div className={fieldClass('contrasena')}>
-            <label htmlFor="contrasena">Contraseña</label>
+            <label htmlFor="contrasena">Contraseña *</label>
             <div className="passwordWrap">
               <input
                 id="contrasena"
