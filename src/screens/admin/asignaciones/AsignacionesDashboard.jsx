@@ -14,6 +14,8 @@ import {
 } from '../../../services/asignacionesAula'
 import { confirmDialog, inputDialog, toastSuccess, toastError } from '../../../lib/alerts'
 import { descargarArchivo } from '../../../lib/download'
+import { getAccessToken, getSessionInfo } from '../../../lib/authStorage'
+import { readJwtRol } from '../../../lib/jwt'
 import {
   formatFechaHora,
   fechaIsoAInput,
@@ -46,6 +48,10 @@ function normalizarOrden(orden) {
 }
 
 export function AsignacionesDashboard() {
+  const session = getSessionInfo()
+  const rolSesion = String(session?.rol ?? '').toLowerCase()
+  const rolJwt = readJwtRol(getAccessToken())
+  const esProfesor = rolSesion === 'profesor' || rolJwt === 'profesor'
   const [vistaGuardada] = useState(leerVistaGuardada)
   const [asignaciones, setAsignaciones] = useState([])
   const [loading, setLoading] = useState(true)
@@ -428,7 +434,7 @@ export function AsignacionesDashboard() {
     }
   }
 
-  if (showForm) {
+  if (showForm && !esProfesor) {
     return (
       <AsignacionForm
         onClose={(huboCambios) => {
@@ -490,9 +496,11 @@ export function AsignacionesDashboard() {
             >
               {exportando === 'xlsx' ? 'Exportando…' : 'Exportar XLSX'}
             </button>
-            <button type="button" className="btn primary" onClick={() => setShowForm(true)}>
-              + Nueva asignación
-            </button>
+            {!esProfesor ? (
+              <button type="button" className="btn primary" onClick={() => setShowForm(true)}>
+                + Nueva asignación
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -525,17 +533,19 @@ export function AsignacionesDashboard() {
               <option key={m.id} value={String(m.id)}>{m.nombre}</option>
             ))}
           </select>
-          <select
-            className="select-field"
-            value={filterDocente}
-            onChange={(e) => setFilterDocente(e.target.value)}
-            aria-label="Filtrar por docente"
-          >
-            <option value="todos">Todos los docentes</option>
-            {opciones.docentes.map((d) => (
-              <option key={d.id} value={String(d.id)}>{d.nombreCompleto}</option>
-            ))}
-          </select>
+          {!esProfesor ? (
+            <select
+              className="select-field"
+              value={filterDocente}
+              onChange={(e) => setFilterDocente(e.target.value)}
+              aria-label="Filtrar por docente"
+            >
+              <option value="todos">Todos los docentes</option>
+              {opciones.docentes.map((d) => (
+                <option key={d.id} value={String(d.id)}>{d.nombreCompleto}</option>
+              ))}
+            </select>
+          ) : null}
           <button
             type="button"
             className="btn outline asigClearBtn"
@@ -682,15 +692,17 @@ export function AsignacionesDashboard() {
                           >
                             👁
                           </button>
-                          <button
-                            type="button"
-                            className={`btn-icon ${abierta ? 'danger' : ''}`}
-                            title={abierta ? 'Cerrar asignación' : 'Asignación cerrada'}
-                            disabled={!abierta || cerrandoId === row.id}
-                            onClick={() => handleCerrar(row)}
-                          >
-                            🔒
-                          </button>
+                          {!esProfesor ? (
+                            <button
+                              type="button"
+                              className={`btn-icon ${abierta ? 'danger' : ''}`}
+                              title={abierta ? 'Cerrar asignación' : 'Asignación cerrada'}
+                              disabled={!abierta || cerrandoId === row.id}
+                              onClick={() => handleCerrar(row)}
+                            >
+                              🔒
+                            </button>
+                          ) : null}
                         </td>
                       </tr>
                     )
@@ -730,7 +742,7 @@ export function AsignacionesDashboard() {
         <AsignacionDetailModal
           asignacion={detalle}
           onClose={() => setDetalle(null)}
-          onCerrarAsignacion={handleCerrar}
+          onCerrarAsignacion={esProfesor ? undefined : handleCerrar}
           onCupoActualizado={(grupo) => {
             if (!grupo?.id) return
             setDetalle((prev) => (prev && prev.id === grupo.id ? { ...prev, ...grupo } : prev))
