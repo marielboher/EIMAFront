@@ -22,6 +22,8 @@ import { RequireRole } from './RequireRole.jsx'
 
 const ROLES_STAFF = ['super_admin', 'administrativo']
 const ROLES_STAFF_Y_PROFESOR = ['super_admin', 'administrativo', 'profesor']
+const ROLES_ASIGNACIONES = ['super_admin', 'administrativo', 'profesor', 'alumno']
+const ROLES_INSCRIPCIONES = ['super_admin', 'administrativo', 'alumno']
 
 export const router = createBrowserRouter([
   {
@@ -139,7 +141,7 @@ export const router = createBrowserRouter([
           {
             path: 'asignaciones',
             element: (
-              <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
+              <RequireRole roles={ROLES_ASIGNACIONES} redirectTo="/dashboard">
                 <AsignacionesDashboard />
               </RequireRole>
             ),
@@ -155,7 +157,7 @@ export const router = createBrowserRouter([
           {
             path: 'inscripciones',
             element: (
-              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
+              <RequireRole roles={ROLES_INSCRIPCIONES} redirectTo="/dashboard">
                 <InscripcionesDashboard />
               </RequireRole>
             ),

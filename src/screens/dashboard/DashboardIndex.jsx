@@ -15,6 +15,9 @@ function hintPorRol(rol) {
   if (r === 'profesor') {
     return 'Desde el menú lateral podés consultar alumnos, materias y asignaciones de aula.'
   }
+  if (r === 'alumno') {
+    return 'Desde el menú lateral podés consultar tus inscripciones y los grupos de aula donde estás vinculado.'
+  }
   return 'Usá el menú para ir al inicio, al contacto o a tu perfil.'
 }
 

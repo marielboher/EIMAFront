@@ -10,7 +10,7 @@ import {
 import { confirmDialog, toastError, toastSuccess } from '../../../lib/alerts'
 import { cuposDe, esAbierta, formatFechaHora } from './asignacionHelpers'
 
-export function AlumnosGrupoSection({ asignacion, onCupoActualizado }) {
+export function AlumnosGrupoSection({ asignacion, onCupoActualizado, soloLectura = false }) {
   const [listado, setListado] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [buscar, setBuscar] = useState('')
@@ -21,11 +21,13 @@ export function AlumnosGrupoSection({ asignacion, onCupoActualizado }) {
 
   const cupo = cuposDe(listado ?? asignacion)
   const grupoAbierto = esAbierta(asignacion?.estado)
-  const admiteAltas = grupoAbierto && Boolean(listado?.admiteAltas)
-  const admiteEdicion = grupoAbierto
-  const motivo = !grupoAbierto
-    ? 'El grupo está cerrado: no se pueden agregar ni dar de baja alumnos.'
-    : (listado?.motivoNoAdmiteAltas || (cupo.completo ? 'Cupo completo.' : null))
+  const admiteAltas = !soloLectura && grupoAbierto && Boolean(listado?.admiteAltas)
+  const admiteEdicion = !soloLectura && grupoAbierto
+  const motivo = soloLectura
+    ? null
+    : !grupoAbierto
+      ? 'El grupo está cerrado: no se pueden agregar ni dar de baja alumnos.'
+      : (listado?.motivoNoAdmiteAltas || (cupo.completo ? 'Cupo completo.' : null))
 
   const refrescarCandidatos = () => setCandidatosTick((n) => n + 1)
 
@@ -165,11 +167,13 @@ export function AlumnosGrupoSection({ asignacion, onCupoActualizado }) {
   return (
     <div className="detail-section alumnosGrupo">
       <h3 className="detail-section-title">Alumnos inscriptos</h3>
-      <div className="cupoResumen" aria-live="polite">
-        <span><strong>{cupo.ocupados}</strong> ocupados</span>
-        <span><strong>{cupo.habilitado}</strong> habilitado</span>
-        <span><strong>{cupo.disponibles}</strong> disponibles</span>
-      </div>
+      {!soloLectura ? (
+        <div className="cupoResumen" aria-live="polite">
+          <span><strong>{cupo.ocupados}</strong> ocupados</span>
+          <span><strong>{cupo.habilitado}</strong> habilitado</span>
+          <span><strong>{cupo.disponibles}</strong> disponibles</span>
+        </div>
+      ) : null}
 
       {cargando && !listado ? (
         <p className="asigHint">Cargando alumnos…</p>
@@ -180,21 +184,23 @@ export function AlumnosGrupoSection({ asignacion, onCupoActualizado }) {
               <tr>
                 <th>Alumno</th>
                 <th>DNI</th>
-                <th>Fecha de alta</th>
+                {!soloLectura ? <th>Fecha de alta</th> : null}
                 {admiteEdicion ? <th /> : null}
               </tr>
             </thead>
             <tbody>
               {(listado?.alumnos ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={admiteEdicion ? 4 : 3} className="asigHint">Todavía no hay alumnos vinculados.</td>
+                  <td colSpan={soloLectura ? 2 : (admiteEdicion ? 4 : 3)} className="asigHint">
+                    Todavía no hay alumnos vinculados.
+                  </td>
                 </tr>
               ) : (
                 listado.alumnos.map((alumno) => (
                   <tr key={alumno.vinculoId}>
                     <td>{alumno.nombreCompleto}</td>
                     <td>{alumno.dni}</td>
-                    <td>{formatFechaHora(alumno.fechaAsignacion)}</td>
+                    {!soloLectura ? <td>{formatFechaHora(alumno.fechaAsignacion)}</td> : null}
                     {admiteEdicion ? (
                       <td>
                         <button
@@ -250,7 +256,7 @@ export function AlumnosGrupoSection({ asignacion, onCupoActualizado }) {
         </div>
       ) : null}
 
-      {!admiteEdicion || (listado && !admiteAltas) ? (
+      {!soloLectura && (!admiteEdicion || (listado && !admiteAltas)) ? (
         <p className="cupoBloqueo" role="status">{motivo || 'Cupo completo.'}</p>
       ) : null}
     </div>

@@ -5,10 +5,10 @@ export const DASH_NAV_ITEMS = [
   { to: '/dashboard/alumnos', label: 'Alumnos', roles: ['super_admin', 'administrativo', 'profesor'] },
   { to: '/dashboard/profesores', label: 'Profesores', roles: ['super_admin', 'administrativo'] },
   { to: '/dashboard/colaboradores', label: 'Colaboradores', roles: ['super_admin', 'administrativo'] },
-  { to: '/dashboard/inscripciones', label: 'Inscripciones', roles: ['super_admin', 'administrativo'] },
+  { to: '/dashboard/inscripciones', label: 'Inscripciones', roles: ['super_admin', 'administrativo', 'alumno'] },
   { to: '/dashboard/materias', label: 'Materias', roles: ['super_admin', 'administrativo', 'profesor'] },
   { to: '/dashboard/aulas', label: 'Aulas', roles: ['super_admin', 'administrativo'] },
-  { to: '/dashboard/asignaciones', label: 'Asignaciones de aula', roles: ['super_admin', 'administrativo', 'profesor'] },
+  { to: '/dashboard/asignaciones', label: 'Asignaciones de aula', roles: ['super_admin', 'administrativo', 'profesor', 'alumno'] },
   { to: '/dashboard/indicadores', label: 'Indicadores del mes', roles: ['super_admin', 'administrativo'] },
 ]
 
