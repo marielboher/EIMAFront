@@ -52,6 +52,11 @@ export function AsignacionesDashboard() {
   const rolSesion = String(session?.rol ?? '').toLowerCase()
   const rolJwt = readJwtRol(getAccessToken())
   const esProfesor = rolSesion === 'profesor' || rolJwt === 'profesor'
+  const esAlumno = rolSesion === 'alumno' || rolJwt === 'alumno'
+  /** Alta/cierre de asignación: solo staff. */
+  const puedeGestionar = !esProfesor && !esAlumno
+  /** El alumno consulta sin editar vínculos; el profesor sí opera sobre sus grupos. */
+  const soloLecturaGrupo = esAlumno
   const [vistaGuardada] = useState(leerVistaGuardada)
   const [asignaciones, setAsignaciones] = useState([])
   const [loading, setLoading] = useState(true)
@@ -102,6 +107,10 @@ export function AsignacionesDashboard() {
   }
 
   useEffect(() => {
+    if (esAlumno) {
+      setOpciones({ materias: [], docentes: [] })
+      return undefined
+    }
     const ac = new AbortController()
     getOpcionesAsignacionAula({ signal: ac.signal })
       .then((res) => {
@@ -118,9 +127,13 @@ export function AsignacionesDashboard() {
         })
       })
     return () => ac.abort()
-  }, [])
+  }, [esAlumno])
 
   useEffect(() => {
+    if (esAlumno) {
+      setVistas([])
+      return undefined
+    }
     const ac = new AbortController()
     getVistasAsignaciones({ signal: ac.signal })
       .then((res) => {
@@ -138,7 +151,7 @@ export function AsignacionesDashboard() {
         // Las vistas son una ayuda: si fallan, el listado sigue funcionando.
       })
     return () => ac.abort()
-  }, [])
+  }, [esAlumno])
 
   useEffect(() => {
     const prev = filtrosPrevios.current
@@ -434,7 +447,7 @@ export function AsignacionesDashboard() {
     }
   }
 
-  if (showForm && !esProfesor) {
+  if (showForm && puedeGestionar) {
     return (
       <AsignacionForm
         onClose={(huboCambios) => {
@@ -450,53 +463,63 @@ export function AsignacionesDashboard() {
       <div className="personasPanel">
         <div className="panelHeader asigHeader">
           <div>
-            <div className="panelTitle">Asignaciones de aula</div>
+            <div className="panelTitle">
+              {esAlumno ? 'Mis grupos de aula' : 'Asignaciones de aula'}
+            </div>
             <div className="panelSub">
-              Grupos de aula con materia, docente, cupo y vigencia
+              {esAlumno
+                ? 'Grupos donde estás vinculado.'
+                : esProfesor
+                  ? 'Tus grupos de aula con materia, cupo y vigencia.'
+                  : 'Grupos de aula con materia, docente, cupo y vigencia'}
             </div>
           </div>
           <div className="asigHeaderActions">
-            <select
-              className="select-field asigVistaSelect"
-              value={vistaActiva}
-              onChange={(e) => aplicarVista(e.target.value)}
-              aria-label="Mis vistas guardadas"
-            >
-              <option value="">Mis vistas…</option>
-              {vistas.map((vista) => (
-                <option key={vista.id} value={String(vista.id)}>{vista.nombre}</option>
-              ))}
-            </select>
-            <button type="button" className="btn outline" onClick={handleGuardarVista}>
-              Guardar vista
-            </button>
-            {vistaActiva ? (
-              <button
-                type="button"
-                className="btn-icon danger"
-                title="Eliminar vista seleccionada"
-                onClick={handleEliminarVista}
-              >
-                🗑
-              </button>
+            {!esAlumno ? (
+              <>
+                <select
+                  className="select-field asigVistaSelect"
+                  value={vistaActiva}
+                  onChange={(e) => aplicarVista(e.target.value)}
+                  aria-label="Mis vistas guardadas"
+                >
+                  <option value="">Mis vistas…</option>
+                  {vistas.map((vista) => (
+                    <option key={vista.id} value={String(vista.id)}>{vista.nombre}</option>
+                  ))}
+                </select>
+                <button type="button" className="btn outline" onClick={handleGuardarVista}>
+                  Guardar vista
+                </button>
+                {vistaActiva ? (
+                  <button
+                    type="button"
+                    className="btn-icon danger"
+                    title="Eliminar vista seleccionada"
+                    onClick={handleEliminarVista}
+                  >
+                    🗑
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="btn outline"
+                  onClick={() => handleExportar('csv')}
+                  disabled={exportando !== ''}
+                >
+                  {exportando === 'csv' ? 'Exportando…' : 'Exportar CSV'}
+                </button>
+                <button
+                  type="button"
+                  className="btn outline"
+                  onClick={() => handleExportar('xlsx')}
+                  disabled={exportando !== ''}
+                >
+                  {exportando === 'xlsx' ? 'Exportando…' : 'Exportar XLSX'}
+                </button>
+              </>
             ) : null}
-            <button
-              type="button"
-              className="btn outline"
-              onClick={() => handleExportar('csv')}
-              disabled={exportando !== ''}
-            >
-              {exportando === 'csv' ? 'Exportando…' : 'Exportar CSV'}
-            </button>
-            <button
-              type="button"
-              className="btn outline"
-              onClick={() => handleExportar('xlsx')}
-              disabled={exportando !== ''}
-            >
-              {exportando === 'xlsx' ? 'Exportando…' : 'Exportar XLSX'}
-            </button>
-            {!esProfesor ? (
+            {puedeGestionar ? (
               <button type="button" className="btn primary" onClick={() => setShowForm(true)}>
                 + Nueva asignación
               </button>
@@ -533,7 +556,7 @@ export function AsignacionesDashboard() {
               <option key={m.id} value={String(m.id)}>{m.nombre}</option>
             ))}
           </select>
-          {!esProfesor ? (
+          {puedeGestionar ? (
             <select
               className="select-field"
               value={filterDocente}
@@ -692,7 +715,7 @@ export function AsignacionesDashboard() {
                           >
                             👁
                           </button>
-                          {!esProfesor ? (
+                          {puedeGestionar ? (
                             <button
                               type="button"
                               className={`btn-icon ${abierta ? 'danger' : ''}`}
@@ -742,8 +765,9 @@ export function AsignacionesDashboard() {
         <AsignacionDetailModal
           asignacion={detalle}
           onClose={() => setDetalle(null)}
-          onCerrarAsignacion={esProfesor ? undefined : handleCerrar}
-          onCupoActualizado={(grupo) => {
+          onCerrarAsignacion={puedeGestionar ? handleCerrar : undefined}
+          soloLectura={soloLecturaGrupo}
+          onCupoActualizado={soloLecturaGrupo ? undefined : (grupo) => {
             if (!grupo?.id) return
             setDetalle((prev) => (prev && prev.id === grupo.id ? { ...prev, ...grupo } : prev))
             setAsignaciones((rows) => rows.map((row) => (row.id === grupo.id ? { ...row, ...grupo } : row)))

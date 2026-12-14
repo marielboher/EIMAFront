@@ -3,7 +3,13 @@ import { cuposDe, formatFechaHora, textoCupo } from './asignacionHelpers'
 import '../personas/personas.css'
 import './asignacionesAula.css'
 
-export function AsignacionDetailModal({ asignacion, onClose, onCerrarAsignacion, onCupoActualizado }) {
+export function AsignacionDetailModal({
+  asignacion,
+  onClose,
+  onCerrarAsignacion,
+  onCupoActualizado,
+  soloLectura = false,
+}) {
   if (!asignacion) return null
 
   const abierta = String(asignacion.estado || '').toLowerCase() === 'abierta'
@@ -36,10 +42,12 @@ export function AsignacionDetailModal({ asignacion, onClose, onCerrarAsignacion,
           <div className="detail-section">
             <h3 className="detail-section-title">Grupo</h3>
             <div className="detail-grid">
-              <div className="detail-item">
-                <span className="detail-label">ID</span>
-                <span className="detail-value">#{asignacion.id}</span>
-              </div>
+              {!soloLectura ? (
+                <div className="detail-item">
+                  <span className="detail-label">ID</span>
+                  <span className="detail-value">#{asignacion.id}</span>
+                </div>
+              ) : null}
               <div className="detail-item">
                 <span className="detail-label">Estado</span>
                 <span className={`badge ${abierta ? 'abierta' : 'cerrada'}`}>{asignacion.estado}</span>
@@ -48,10 +56,12 @@ export function AsignacionDetailModal({ asignacion, onClose, onCerrarAsignacion,
                 <span className="detail-label">Aula</span>
                 <span className="detail-value">{asignacion.aulaNombre}</span>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">Capacidad del aula</span>
-                <span className="detail-value">{asignacion.capacidadAula ?? '—'}</span>
-              </div>
+              {!soloLectura ? (
+                <div className="detail-item">
+                  <span className="detail-label">Capacidad del aula</span>
+                  <span className="detail-value">{asignacion.capacidadAula ?? '—'}</span>
+                </div>
+              ) : null}
               <div className="detail-item full-width">
                 <span className="detail-label">Materia</span>
                 <span className="detail-value">{asignacion.materiaNombre}</span>
@@ -60,16 +70,18 @@ export function AsignacionDetailModal({ asignacion, onClose, onCerrarAsignacion,
                 <span className="detail-label">Docente</span>
                 <span className="detail-value">
                   {asignacion.docenteNombre}
-                  {asignacion.docenteDni ? ` · DNI ${asignacion.docenteDni}` : ''}
+                  {!soloLectura && asignacion.docenteDni ? ` · DNI ${asignacion.docenteDni}` : ''}
                 </span>
               </div>
-              <div className="detail-item">
-                <span className="detail-label">Cupo (ocupados / habilitado)</span>
-                <span className="detail-value highlight-val">
-                  {textoCupo(asignacion)}
-                  {cupo.completo ? ' · Cupo completo' : ` · ${cupo.disponibles} disponibles`}
-                </span>
-              </div>
+              {!soloLectura ? (
+                <div className="detail-item">
+                  <span className="detail-label">Cupo (ocupados / habilitado)</span>
+                  <span className="detail-value highlight-val">
+                    {textoCupo(asignacion)}
+                    {cupo.completo ? ' · Cupo completo' : ` · ${cupo.disponibles} disponibles`}
+                  </span>
+                </div>
+              ) : null}
               <div className="detail-item">
                 <span className="detail-label">Fin de vigencia</span>
                 <span className="detail-value">{formatFechaHora(asignacion.finVigencia)}</span>
@@ -77,28 +89,34 @@ export function AsignacionDetailModal({ asignacion, onClose, onCerrarAsignacion,
             </div>
           </div>
 
-          <div className="detail-section meta-sec">
-            <h3 className="detail-section-title">Trazabilidad</h3>
-            <div className="detail-grid">
-              <div className="detail-item">
-                <span className="detail-label">Fecha de asignación</span>
-                <span className="detail-value">{formatFechaHora(asignacion.fechaAsignacion)}</span>
-              </div>
-              <div className="detail-item">
-                <span className="detail-label">Fecha de cierre</span>
-                <span className="detail-value">{formatFechaHora(asignacion.fechaCierre)}</span>
+          {!soloLectura ? (
+            <div className="detail-section meta-sec">
+              <h3 className="detail-section-title">Trazabilidad</h3>
+              <div className="detail-grid">
+                <div className="detail-item">
+                  <span className="detail-label">Fecha de asignación</span>
+                  <span className="detail-value">{formatFechaHora(asignacion.fechaAsignacion)}</span>
+                </div>
+                <div className="detail-item">
+                  <span className="detail-label">Fecha de cierre</span>
+                  <span className="detail-value">{formatFechaHora(asignacion.fechaCierre)}</span>
+                </div>
               </div>
             </div>
-          </div>
+          ) : null}
 
-          <AlumnosGrupoSection asignacion={asignacion} onCupoActualizado={onCupoActualizado} />
+          <AlumnosGrupoSection
+            asignacion={asignacion}
+            onCupoActualizado={onCupoActualizado}
+            soloLectura={soloLectura}
+          />
         </div>
 
         <div className="detail-footer">
           <button type="button" className="btn outline" onClick={onClose}>
             Volver al listado
           </button>
-          {abierta && onCerrarAsignacion ? (
+          {!soloLectura && abierta && onCerrarAsignacion ? (
             <button type="button" className="btn danger" onClick={() => onCerrarAsignacion(asignacion)}>
               Cerrar asignación
             </button>

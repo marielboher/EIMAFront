@@ -11,6 +11,8 @@ import {
 } from '../../../services/inscripciones'
 import { getMaterias } from '../../../services/materias'
 import { confirmDialog, toastSuccess, toastError } from '../../../lib/alerts'
+import { getAccessToken, getSessionInfo } from '../../../lib/authStorage'
+import { readJwtRol } from '../../../lib/jwt'
 import {
   ESTADOS_INSCRIPCION,
   claseBadgeEstado,
@@ -26,11 +28,17 @@ import '../personas/personas.css'
 import './inscripciones.css'
 
 export function InscripcionesDashboard() {
+  const session = getSessionInfo()
+  const rolSesion = String(session?.rol ?? '').toLowerCase()
+  const rolJwt = readJwtRol(getAccessToken())
+  const esAlumno = rolSesion === 'alumno' || rolJwt === 'alumno'
+  const soloLectura = esAlumno
+
   const [inscripciones, setInscripciones] = useState([])
   const [materias, setMaterias] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
-  const [filterEstado, setFilterEstado] = useState('Activa')
+  const [filterEstado, setFilterEstado] = useState(esAlumno ? 'todos' : 'Activa')
   const [filterMateria, setFilterMateria] = useState('todos')
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -42,6 +50,10 @@ export function InscripcionesDashboard() {
   const [actualizandoClasesId, setActualizandoClasesId] = useState(null)
 
   useEffect(() => {
+    if (soloLectura) {
+      setMaterias([])
+      return undefined
+    }
     const ac = new AbortController()
     getMaterias({ signal: ac.signal, estado: 'activa' })
       .then((list) => {
@@ -50,7 +62,7 @@ export function InscripcionesDashboard() {
       })
       .catch(() => setMaterias([]))
     return () => ac.abort()
-  }, [])
+  }, [soloLectura])
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -201,7 +213,7 @@ export function InscripcionesDashboard() {
     }
   }
 
-  if (showForm) {
+  if (showForm && !soloLectura) {
     return (
       <InscripcionForm
         inscripcion={editing}
@@ -219,41 +231,51 @@ export function InscripcionesDashboard() {
       <div className="personasPanel">
         <div className="panelHeader">
           <div>
-            <div className="panelTitle">Inscripciones</div>
-            <div className="panelSub">Consulta y gestión de cursadas de alumnos</div>
+            <div className="panelTitle">{soloLectura ? 'Mis inscripciones' : 'Inscripciones'}</div>
+            <div className="panelSub">
+              {soloLectura
+                ? 'Consulta de tus cursadas.'
+                : 'Consulta y gestión de cursadas de alumnos'}
+            </div>
           </div>
-          <button
-            className="btn primary"
-            onClick={() => {
-              setEditing(null)
-              setShowForm(true)
-            }}
-          >
-            + Nueva inscripción
-          </button>
+          {!soloLectura ? (
+            <button
+              className="btn primary"
+              onClick={() => {
+                setEditing(null)
+                setShowForm(true)
+              }}
+            >
+              + Nueva inscripción
+            </button>
+          ) : null}
         </div>
 
         <div className="filtersRow">
-          <input
-            className="search input-field"
-            placeholder="Buscar por alumno (nombre, apellido o DNI)..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          {!soloLectura ? (
+            <input
+              className="search input-field"
+              placeholder="Buscar por alumno (nombre, apellido o DNI)..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          ) : null}
           <select className="select-field" value={filterEstado} onChange={(e) => setFilterEstado(e.target.value)}>
             <option value="todos">Todos los estados</option>
             {ESTADOS_INSCRIPCION.map((e) => (
               <option key={e} value={e}>{e}</option>
             ))}
           </select>
-          <select className="select-field" value={filterMateria} onChange={(e) => setFilterMateria(e.target.value)}>
-            <option value="todos">Todas las materias</option>
-            {materias.map((m) => (
-              <option key={m.id || m.Id} value={String(m.id || m.Id)}>
-                {m.nombre || m.Nombre}
-              </option>
-            ))}
-          </select>
+          {!soloLectura ? (
+            <select className="select-field" value={filterMateria} onChange={(e) => setFilterMateria(e.target.value)}>
+              <option value="todos">Todas las materias</option>
+              {materias.map((m) => (
+                <option key={m.id || m.Id} value={String(m.id || m.Id)}>
+                  {m.nombre || m.Nombre}
+                </option>
+              ))}
+            </select>
+          ) : null}
         </div>
 
         <div className="tableContainer">
@@ -294,13 +316,17 @@ export function InscripcionesDashboard() {
                         <td>{nombreMateria(row)}</td>
                         <td>{formatFecha(row.fechaInscripcion)}</td>
                         <td className="clasesCell">
-                          <ClasesQuickSelect
-                            tomadas={row.clasesTomadas}
-                            totales={row.clasesTotales}
-                            disabled={actualizandoClasesId === row.id}
-                            label={`Clases tomadas de ${nombreAlumno(row)}`}
-                            onChange={(valor) => handleCambioClasesTomadas(row, valor)}
-                          />
+                          {soloLectura ? (
+                            <span>{row.clasesTomadas ?? 0} / {row.clasesTotales ?? 0}</span>
+                          ) : (
+                            <ClasesQuickSelect
+                              tomadas={row.clasesTomadas}
+                              totales={row.clasesTotales}
+                              disabled={actualizandoClasesId === row.id}
+                              label={`Clases tomadas de ${nombreAlumno(row)}`}
+                              onChange={(valor) => handleCambioClasesTomadas(row, valor)}
+                            />
+                          )}
                         </td>
                         <td>
                           <span className={`badge ${claseBadgeEstado(estado)}`}>{estado}</span>
@@ -310,24 +336,28 @@ export function InscripcionesDashboard() {
                           <button className="btn-icon" title="Ver detalle" onClick={() => abrirDetalle(row)}>
                             👁
                           </button>
-                          <button
-                            className="btn-icon"
-                            title="Editar"
-                            onClick={() => {
-                              setEditing(row)
-                              setShowForm(true)
-                            }}
-                          >
-                            ✎
-                          </button>
-                          <button
-                            className={`btn-icon ${bajaHabilitada ? 'danger' : ''}`}
-                            title={bajaHabilitada ? 'Dar de baja' : 'Dar de baja (no disponible)'}
-                            disabled={!bajaHabilitada}
-                            onClick={() => handleDarDeBaja(row)}
-                          >
-                            🚫
-                          </button>
+                          {!soloLectura ? (
+                            <>
+                              <button
+                                className="btn-icon"
+                                title="Editar"
+                                onClick={() => {
+                                  setEditing(row)
+                                  setShowForm(true)
+                                }}
+                              >
+                                ✎
+                              </button>
+                              <button
+                                className={`btn-icon ${bajaHabilitada ? 'danger' : ''}`}
+                                title={bajaHabilitada ? 'Dar de baja' : 'Dar de baja (no disponible)'}
+                                disabled={!bajaHabilitada}
+                                onClick={() => handleDarDeBaja(row)}
+                              >
+                                🚫
+                              </button>
+                            </>
+                          ) : null}
                         </td>
                       </tr>
                     )
@@ -364,12 +394,13 @@ export function InscripcionesDashboard() {
       {detalle && (
         <InscripcionDetailModal
           inscripcion={detalle}
+          soloLectura={soloLectura}
           onClose={() => setDetalle(null)}
-          onPagoRegistrado={(actualizada) => {
+          onPagoRegistrado={soloLectura ? undefined : (actualizada) => {
             setDetalle(actualizada)
             fetchData({ pagina: paginaActual })
           }}
-          onDarDeBaja={() => handleDarDeBaja(detalle)}
+          onDarDeBaja={soloLectura ? undefined : () => handleDarDeBaja(detalle)}
         />
       )}
     </div>

@@ -44,7 +44,13 @@ const FORM_VACIO = {
   comprobanteFile: null,
 }
 
-export function InscripcionDetailModal({ inscripcion, onClose, onPagoRegistrado, onDarDeBaja }) {
+export function InscripcionDetailModal({
+  inscripcion,
+  onClose,
+  onPagoRegistrado,
+  onDarDeBaja,
+  soloLectura = false,
+}) {
   const [form, setForm] = useState(FORM_VACIO)
   const [touched, setTouched] = useState({})
   const [enviando, setEnviando] = useState(false)
@@ -203,109 +209,113 @@ export function InscripcionDetailModal({ inscripcion, onClose, onPagoRegistrado,
             )}
           </div>
 
-          <div className="detail-section">
-            <h3 className="detail-section-title">Registrar pago</h3>
-            <p className="inscHint">
-              El pago se asocia a esta inscripción y al alumno. Por defecto queda Pendiente;
-              solo si está Confirmado se suma al monto pagado.
-            </p>
-            <form className="pagoForm" onSubmit={handlePago} noValidate>
-              <div className="formGrid">
-                <div className="formGroup">
-                  <label htmlFor="pago-monto">Monto *</label>
-                  <input
-                    id="pago-monto"
-                    name="monto"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={form.monto}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className={getInputClass('monto')}
-                  />
-                  {renderError('monto')}
+          {!soloLectura ? (
+            <div className="detail-section">
+              <h3 className="detail-section-title">Registrar pago</h3>
+              <p className="inscHint">
+                El pago se asocia a esta inscripción y al alumno. Por defecto queda Pendiente;
+                solo si está Confirmado se suma al monto pagado.
+              </p>
+              <form className="pagoForm" onSubmit={handlePago} noValidate>
+                <div className="formGrid">
+                  <div className="formGroup">
+                    <label htmlFor="pago-monto">Monto *</label>
+                    <input
+                      id="pago-monto"
+                      name="monto"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={form.monto}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className={getInputClass('monto')}
+                    />
+                    {renderError('monto')}
+                  </div>
+                  <div className="formGroup">
+                    <label htmlFor="pago-metodo">Método de pago *</label>
+                    <select
+                      id="pago-metodo"
+                      name="metodoPago"
+                      value={form.metodoPago}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className={getSelectClass('metodoPago')}
+                    >
+                      <option value="">Seleccionar…</option>
+                      <option value="Efectivo">Efectivo</option>
+                      <option value="Transferencia">Transferencia</option>
+                      <option value="Tarjeta">Tarjeta</option>
+                      <option value="Mercado Pago">Mercado Pago</option>
+                    </select>
+                    {renderError('metodoPago')}
+                  </div>
+                  <div className="formGroup">
+                    <label htmlFor="pago-fecha">Fecha de pago *</label>
+                    <input
+                      id="pago-fecha"
+                      name="fechaPago"
+                      type="date"
+                      value={form.fechaPago}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      className={getInputClass('fechaPago')}
+                    />
+                    {renderError('fechaPago')}
+                  </div>
+                  <div className="formGroup">
+                    <label htmlFor="pago-estado">Estado del pago</label>
+                    <select
+                      id="pago-estado"
+                      name="estado"
+                      value={form.estado}
+                      onChange={handleChange}
+                      className="select-field"
+                    >
+                      {ESTADOS_PAGO.map((e) => (
+                        <option key={e} value={e}>{e}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="formGroup full-width">
+                    <label htmlFor="pago-comprobante">Comprobante (imagen)</label>
+                    <input
+                      id="pago-comprobante"
+                      name="comprobante"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      className="input-field"
+                      onChange={handleFileChange}
+                    />
+                    {form.comprobanteFile ? (
+                      <div className="pagoItemMeta">Archivo: {form.comprobanteFile.name}</div>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="formGroup">
-                  <label htmlFor="pago-metodo">Método de pago *</label>
-                  <select
-                    id="pago-metodo"
-                    name="metodoPago"
-                    value={form.metodoPago}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className={getSelectClass('metodoPago')}
-                  >
-                    <option value="">Seleccionar…</option>
-                    <option value="Efectivo">Efectivo</option>
-                    <option value="Transferencia">Transferencia</option>
-                    <option value="Tarjeta">Tarjeta</option>
-                    <option value="Mercado Pago">Mercado Pago</option>
-                  </select>
-                  {renderError('metodoPago')}
+                <div className="formActions" style={{ marginTop: 4, paddingTop: 10, borderTop: '1px solid var(--border-2)' }}>
+                  <button type="submit" className="btn primary" disabled={enviando}>
+                    {enviando ? 'Registrando…' : 'Registrar pago'}
+                  </button>
                 </div>
-                <div className="formGroup">
-                  <label htmlFor="pago-fecha">Fecha de pago *</label>
-                  <input
-                    id="pago-fecha"
-                    name="fechaPago"
-                    type="date"
-                    value={form.fechaPago}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    className={getInputClass('fechaPago')}
-                  />
-                  {renderError('fechaPago')}
-                </div>
-                <div className="formGroup">
-                  <label htmlFor="pago-estado">Estado del pago</label>
-                  <select
-                    id="pago-estado"
-                    name="estado"
-                    value={form.estado}
-                    onChange={handleChange}
-                    className="select-field"
-                  >
-                    {ESTADOS_PAGO.map((e) => (
-                      <option key={e} value={e}>{e}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="formGroup full-width">
-                  <label htmlFor="pago-comprobante">Comprobante (imagen)</label>
-                  <input
-                    id="pago-comprobante"
-                    name="comprobante"
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    className="input-field"
-                    onChange={handleFileChange}
-                  />
-                  {form.comprobanteFile ? (
-                    <div className="pagoItemMeta">Archivo: {form.comprobanteFile.name}</div>
-                  ) : null}
-                </div>
-              </div>
-              <div className="formActions" style={{ marginTop: 4, paddingTop: 10, borderTop: '1px solid var(--border-2)' }}>
-                <button type="submit" className="btn primary" disabled={enviando}>
-                  {enviando ? 'Registrando…' : 'Registrar pago'}
-                </button>
-              </div>
-            </form>
-          </div>
+              </form>
+            </div>
+          ) : null}
         </div>
 
-        <div className="detail-footer" style={{ justifyContent: 'space-between', gap: 8 }}>
-          <button
-            type="button"
-            className="btn danger"
-            onClick={onDarDeBaja}
-            disabled={!bajaHabilitada}
-            title={bajaHabilitada ? 'Dar de baja' : 'La inscripción ya se encuentra inactiva'}
-          >
-            Dar de baja
-          </button>
+        <div className="detail-footer" style={{ justifyContent: soloLectura ? 'flex-end' : 'space-between', gap: 8 }}>
+          {!soloLectura ? (
+            <button
+              type="button"
+              className="btn danger"
+              onClick={onDarDeBaja}
+              disabled={!bajaHabilitada}
+              title={bajaHabilitada ? 'Dar de baja' : 'La inscripción ya se encuentra inactiva'}
+            >
+              Dar de baja
+            </button>
+          ) : null}
           <button type="button" className="btn outline" onClick={onClose}>Cerrar</button>
         </div>
       </div>
