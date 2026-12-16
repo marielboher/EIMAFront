@@ -55,6 +55,12 @@
   font-size: 13px;
 }
 
+.pagoEstadoSelect {
+  width: auto;
+  min-width: 120px;
+  align-self: center;
+}
+
 .pagoItemMeta {
   color: var(--muted);
   font-size: 12px;
