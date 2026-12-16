@@ -6,6 +6,7 @@ import {
   getInscripciones,
   getInscripcionById,
   darDeBajaInscripcion,
+  reactivarInscripcion,
   updateInscripcion,
   mensajeErrorApi,
 } from '../../../services/inscripciones'
@@ -21,6 +22,7 @@ import {
   nombreAlumno,
   nombreMateria,
   puedeDarDeBaja,
+  puedeReactivar,
   inscripcionYaInactiva,
   textoAdvertenciaBaja,
 } from './inscripcionHelpers'
@@ -213,6 +215,28 @@ export function InscripcionesDashboard() {
     }
   }
 
+  const handleReactivar = async (row) => {
+    const confirmado = await confirmDialog({
+      title: 'Reactivar inscripción',
+      text: 'La inscripción volverá a estado Activa. Los vínculos a grupos de aula dados de baja no se restauran: si hace falta, hay que vincular al alumno nuevamente desde Asignaciones de aula.',
+      confirmText: 'Sí, reactivar',
+      cancelText: 'Cancelar',
+    })
+    if (!confirmado) return
+
+    try {
+      const actualizada = await reactivarInscripcion(row.id)
+      toastSuccess({ text: 'La inscripción fue reactivada.' })
+      fetchData({ pagina: paginaActual })
+      setDetalle((prev) => (prev && prev.id === actualizada.id ? actualizada : prev))
+    } catch (error) {
+      toastError({
+        title: 'No se pudo reactivar',
+        text: mensajeErrorApi(error, 'No se pudo reactivar la inscripción.'),
+      })
+    }
+  }
+
   if (showForm && !soloLectura) {
     return (
       <InscripcionForm
@@ -348,14 +372,24 @@ export function InscripcionesDashboard() {
                               >
                                 ✎
                               </button>
-                              <button
-                                className={`btn-icon ${bajaHabilitada ? 'danger' : ''}`}
-                                title={bajaHabilitada ? 'Dar de baja' : 'Dar de baja (no disponible)'}
-                                disabled={!bajaHabilitada}
-                                onClick={() => handleDarDeBaja(row)}
-                              >
-                                🚫
-                              </button>
+                              {puedeReactivar(estado) ? (
+                                <button
+                                  className="btn-icon success"
+                                  title="Reactivar inscripción"
+                                  onClick={() => handleReactivar(row)}
+                                >
+                                  ✅
+                                </button>
+                              ) : (
+                                <button
+                                  className={`btn-icon ${bajaHabilitada ? 'danger' : ''}`}
+                                  title={bajaHabilitada ? 'Dar de baja' : 'Dar de baja (no disponible)'}
+                                  disabled={!bajaHabilitada}
+                                  onClick={() => handleDarDeBaja(row)}
+                                >
+                                  🚫
+                                </button>
+                              )}
                             </>
                           ) : null}
                         </td>
@@ -401,6 +435,7 @@ export function InscripcionesDashboard() {
             fetchData({ pagina: paginaActual })
           }}
           onDarDeBaja={soloLectura ? undefined : () => handleDarDeBaja(detalle)}
+          onReactivar={soloLectura ? undefined : () => handleReactivar(detalle)}
         />
       )}
     </div>

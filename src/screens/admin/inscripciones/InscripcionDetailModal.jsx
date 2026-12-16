@@ -1,6 +1,10 @@
 import { useState } from 'react'
-import { registrarPagoInscripcion, mensajeErrorApi } from '../../../services/inscripciones'
-import { toastError, toastSuccess } from '../../../lib/alerts'
+import {
+  registrarPagoInscripcion,
+  cambiarEstadoPagoInscripcion,
+  mensajeErrorApi,
+} from '../../../services/inscripciones'
+import { confirmDialog, toastError, toastSuccess } from '../../../lib/alerts'
 import {
   ESTADOS_PAGO,
   claseBadgeEstado,
@@ -9,6 +13,7 @@ import {
   nombreAlumno,
   nombreMateria,
   puedeDarDeBaja,
+  puedeReactivar,
   urlComprobante,
 } from './inscripcionHelpers'
 import '../personas/personas.css'
@@ -49,11 +54,13 @@ export function InscripcionDetailModal({
   onClose,
   onPagoRegistrado,
   onDarDeBaja,
+  onReactivar,
   soloLectura = false,
 }) {
   const [form, setForm] = useState(FORM_VACIO)
   const [touched, setTouched] = useState({})
   const [enviando, setEnviando] = useState(false)
+  const [cambiandoPagoId, setCambiandoPagoId] = useState(null)
 
   if (!inscripcion) return null
 
@@ -133,6 +140,35 @@ export function InscripcionDetailModal({
     }
   }
 
+  const handleCambioEstadoPago = async (pago, nuevoEstado) => {
+    if (nuevoEstado === pago.estado) return
+    const confirmar = nuevoEstado === 'Confirmado'
+    const ok = await confirmDialog({
+      title: confirmar ? 'Confirmar pago' : 'Volver pago a Pendiente',
+      text: confirmar
+        ? `¿Confirmar el pago de ${formatMonto(pago.monto)}? Se sumará al monto pagado de la inscripción.`
+        : `¿Volver el pago de ${formatMonto(pago.monto)} a Pendiente? Se descontará del monto pagado de la inscripción.`,
+      confirmText: confirmar ? 'Sí, confirmar' : 'Sí, volver a Pendiente',
+      cancelText: 'Cancelar',
+    })
+    if (!ok) return
+
+    setCambiandoPagoId(pago.id)
+    try {
+      const actualizada = await cambiarEstadoPagoInscripcion(inscripcion.id, pago.id, nuevoEstado)
+      toastSuccess({
+        text: confirmar
+          ? 'Pago confirmado. Se actualizó el monto pagado de la inscripción.'
+          : 'Pago vuelto a Pendiente. Se actualizó el monto pagado de la inscripción.',
+      })
+      onPagoRegistrado?.(actualizada)
+    } catch (error) {
+      toastError({ title: 'Error', text: mensajeErrorApi(error, 'No se pudo cambiar el estado del pago.') })
+    } finally {
+      setCambiandoPagoId(null)
+    }
+  }
+
   return (
     <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div
@@ -199,9 +235,23 @@ export function InscripcionDetailModal({
                           ) : null}
                         </div>
                       </div>
-                      <div className={`badge ${String(p.estado).toLowerCase() === 'confirmado' ? 'activa' : 'suspendida'}`}>
-                        {p.estado}
-                      </div>
+                      {soloLectura ? (
+                        <div className={`badge ${String(p.estado).toLowerCase() === 'confirmado' ? 'activa' : 'suspendida'}`}>
+                          {p.estado}
+                        </div>
+                      ) : (
+                        <select
+                          className="select-field pagoEstadoSelect"
+                          aria-label="Estado del pago"
+                          value={p.estado}
+                          disabled={cambiandoPagoId === p.id}
+                          onChange={(e) => handleCambioEstadoPago(p, e.target.value)}
+                        >
+                          {ESTADOS_PAGO.map((est) => (
+                            <option key={est} value={est}>{est}</option>
+                          ))}
+                        </select>
+                      )}
                     </li>
                   )
                 })}
@@ -305,7 +355,12 @@ export function InscripcionDetailModal({
         </div>
 
         <div className="detail-footer" style={{ justifyContent: soloLectura ? 'flex-end' : 'space-between', gap: 8 }}>
-          {!soloLectura ? (
+          {!soloLectura && puedeReactivar(estado) ? (
+            <button type="button" className="btn primary" onClick={onReactivar}>
+              Reactivar inscripción
+            </button>
+          ) : null}
+          {!soloLectura && !puedeReactivar(estado) ? (
             <button
               type="button"
               className="btn danger"

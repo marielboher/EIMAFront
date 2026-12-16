@@ -56,6 +56,10 @@ export function puedeDarDeBaja(estado) {
   return e === 'activa' || e === 'suspendida'
 }
 
+export function puedeReactivar(estado) {
+  return String(estado || '').toLowerCase() === 'cancelada'
+}
+
 export function inscripcionYaInactiva(estado) {
   const e = String(estado || '').toLowerCase()
   return e === 'finalizada' || e === 'cancelada'

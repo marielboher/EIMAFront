@@ -31,6 +31,11 @@ export async function darDeBajaInscripcion(id, { signal } = {}) {
   return res.data
 }
 
+export async function reactivarInscripcion(id, { signal } = {}) {
+  const res = await http.patch(`/api/InscripcionesMateria/${id}/reactivar`, null, { signal })
+  return res.data
+}
+
 /**
  * HU20 — registra pago (multipart). estado por defecto Pendiente en backend si se omite.
  * @param {object} datos
@@ -59,6 +64,12 @@ export async function registrarPagoInscripcion(id, datos, { signal } = {}) {
       return data
     }],
   })
+  return res.data
+}
+
+/** Cambia el estado de un pago (Pendiente / Confirmado). Devuelve la inscripción actualizada. */
+export async function cambiarEstadoPagoInscripcion(id, pagoId, estado, { signal } = {}) {
+  const res = await http.patch(`/api/InscripcionesMateria/${id}/pagos/${pagoId}/estado`, { estado }, { signal })
   return res.data
 }
 
