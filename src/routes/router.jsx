@@ -102,7 +102,7 @@ export const router = createBrowserRouter([
             path: 'alumnos',
             element: (
               <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
-                <DashboardPersonasByRol title="Alumnos" rolNombre="alumno" />
+                <DashboardPersonasByRol key="alumno" title="Alumnos" rolNombre="alumno" />
               </RequireRole>
             ),
           },
@@ -110,7 +110,7 @@ export const router = createBrowserRouter([
             path: 'profesores',
             element: (
               <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
-                <DashboardPersonasByRol title="Profesores" rolNombre="profesor" />
+                <DashboardPersonasByRol key="profesor" title="Profesores" rolNombre="profesor" />
               </RequireRole>
             ),
           },
@@ -118,7 +118,7 @@ export const router = createBrowserRouter([
             path: 'colaboradores',
             element: (
               <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
-                <DashboardPersonasByRol title="Colaboradores" rolNombre="administrativo" />
+                <DashboardPersonasByRol key="administrativo" title="Colaboradores" rolNombre="administrativo" />
               </RequireRole>
             ),
           },
