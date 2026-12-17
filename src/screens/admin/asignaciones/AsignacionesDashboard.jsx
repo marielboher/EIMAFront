@@ -424,7 +424,7 @@ export function AsignacionesDashboard() {
 
     const confirmado = await confirmDialog({
       title: 'Cerrar asignación',
-      text: `Se registrará la fecha de cierre de "${row.aulaNombre} · ${row.materiaNombre}". Esta acción no se puede revertir ni reabrir el mismo registro.`,
+      text: `Se registrará la fecha de cierre de "${row.aulaNombre} · ${row.materiaNombre}". Esta acción no se puede deshacer.`,
       confirmText: 'Sí, cerrar',
       cancelText: 'Cancelar',
       danger: true,

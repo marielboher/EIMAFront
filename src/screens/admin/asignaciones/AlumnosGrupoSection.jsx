@@ -119,7 +119,7 @@ export function AlumnosGrupoSection({ asignacion, onCupoActualizado, soloLectura
     } catch (error) {
       toastError({
         title: 'No se pudo vincular',
-        text: mensajeErrorAsignacion(error, 'El servidor rechazó el alta.'),
+        text: mensajeErrorAsignacion(error, 'Intentá nuevamente.'),
       })
       await refrescarDesdeServidor()
     } finally {

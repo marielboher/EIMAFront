@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { changeUserRoleByEmail } from '../../services/admin'
 import { esCorreoValido } from '../../lib/authValidation'
-import { getSessionInfo } from '../../lib/authStorage'
 import './rolesPage.css'
 import { getPersonas } from '../../services/personas'
 
@@ -29,7 +28,6 @@ function avatarStyleForRole(rol) {
 }
 
 export function RoleManagementPage({ embedded = false } = {}) {
-  const session = getSessionInfo()
   const [query, setQuery] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [inlineError, setInlineError] = useState(null)
@@ -84,7 +82,7 @@ export function RoleManagementPage({ embedded = false } = {}) {
 
     if (!res.ok) {
       if (res.status === 403) {
-        setInlineError('No tenés permisos para gestionar roles (403).')
+        setInlineError('No tenés permisos para gestionar roles.')
         return
       }
       const msg =
@@ -107,9 +105,7 @@ export function RoleManagementPage({ embedded = false } = {}) {
         }
       }),
     )
-    setInlineOk(
-      `${res.data?.mensaje ?? 'Rol actualizado.'} (por personaId ${String(res.data?.realizadoPorPersonaId ?? session?.personaId ?? '-')})`,
-    )
+    setInlineOk(res.data?.mensaje ?? 'Rol actualizado.')
   }
 
   return (
