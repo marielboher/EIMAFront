@@ -271,7 +271,7 @@ export function MateriasDashboard() {
         <div className="panelHeader">
           <div>
             <div className="panelTitle">Materias</div>
-            <div className="panelSub">Catálogo de materias del instituto (origen para inscripciones y profesores)</div>
+            <div className="panelSub">Materias que ofrece el instituto</div>
           </div>
           <button type="button" className="btn primary" onClick={abrirAlta}>
             + Nueva materia
@@ -341,11 +341,11 @@ export function MateriasDashboard() {
                           </button>
                           <button
                             type="button"
-                            className={`btn-icon ${activa ? 'danger' : ''}`}
-                            title={activa ? 'Desactivar' : 'Activar'}
+                            className={`btn-icon ${activa ? 'danger' : 'success'}`}
+                            title={activa ? 'Desactivar' : 'Reactivar'}
                             onClick={() => handleToggleEstado(m)}
                           >
-                            {activa ? '🚫' : '✓'}
+                            {activa ? '🚫' : '✅'}
                           </button>
                         </td>
                       </tr>

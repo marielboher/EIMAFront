@@ -42,7 +42,7 @@ export function RecoverPasswordPage() {
 
     const mensaje =
       res.data?.mensaje ??
-      'Se generó el enlace de recuperación. Si está configurado el envío por correo, lo recibirás en tu bandeja.'
+      'Si el correo está registrado, vas a recibir un enlace para recuperar tu contraseña.'
     setOkData({
       mensaje,
       expiraEnMinutos: res.data?.expiraEnMinutos ?? null,

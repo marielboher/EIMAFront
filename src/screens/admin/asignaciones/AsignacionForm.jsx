@@ -118,7 +118,7 @@ export function AsignacionForm({ onClose }) {
         finVigencia: new Date(form.finVigencia).toISOString(),
       })
       toastSuccess({
-        text: 'Asignación creada en estado Abierta. Cupos ocupados: 0.',
+        text: 'Asignación creada.',
       })
       onClose(true)
     } catch (error) {
@@ -167,7 +167,7 @@ export function AsignacionForm({ onClose }) {
                 </select>
                 {renderError('aulaId')}
                 {!opciones.aulas.length ? (
-                  <div className="asigHint">No hay aulas activas. Creá o reactivá un aula en el catálogo.</div>
+                  <div className="asigHint">No hay aulas activas. Creá o reactivá un aula desde la sección Aulas.</div>
                 ) : capacidadAula != null ? (
                   <div className="asigHint">Capacidad máxima del aula: {capacidadAula} alumnos.</div>
                 ) : null}

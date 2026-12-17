@@ -152,7 +152,7 @@ export function InscripcionesDashboard() {
       setDetalle((prev) => (prev && prev.id === row.id ? { ...prev, ...actualizada } : prev))
       toastSuccess({
         text: actualizada.estado === 'Finalizada' && clasesTomadas === clasesTotales
-          ? `Clases actualizadas a ${clasesTomadas}/${clasesTotales}. Estado: Finalizada.`
+          ? `Clases actualizadas a ${clasesTomadas}/${clasesTotales}. La inscripción quedó finalizada.`
           : `Clases actualizadas a ${clasesTomadas}/${clasesTotales}.`,
       })
     } catch (error) {
@@ -183,7 +183,7 @@ export function InscripcionesDashboard() {
     }
 
     if (!puedeDarDeBaja(estado)) {
-      toastError({ title: 'No disponible', text: 'La baja solo está habilitada si el estado es Activa o Suspendida.' })
+      toastError({ title: 'No disponible', text: 'Solo se pueden dar de baja inscripciones activas o suspendidas.' })
       return
     }
 
@@ -191,8 +191,7 @@ export function InscripcionesDashboard() {
     const confirmado = await confirmDialog({
       title: 'Dar de baja',
       text: [
-        'Esta operación no elimina el registro: lo inactiva (Estado = Cancelada).',
-        'Se conservan las clases tomadas, el monto pagado y el historial de pagos.',
+        'La inscripción dejará de estar vigente, pero se conservan las clases tomadas, el monto pagado y el historial de pagos.',
         advertenciaPagos,
       ].filter(Boolean).join(' '),
       confirmText: 'Sí, dar de baja',
@@ -204,7 +203,7 @@ export function InscripcionesDashboard() {
     try {
       const res = await darDeBajaInscripcion(actual.id)
       const actualizada = res.inscripcion || res
-      toastSuccess({ text: 'La inscripción quedó Cancelada (baja lógica).' })
+      toastSuccess({ text: 'La inscripción fue dada de baja.' })
       fetchData({ pagina: paginaActual })
       setDetalle((prev) => (prev && prev.id === actualizada.id ? actualizada : prev))
     } catch (error) {
@@ -218,7 +217,7 @@ export function InscripcionesDashboard() {
   const handleReactivar = async (row) => {
     const confirmado = await confirmDialog({
       title: 'Reactivar inscripción',
-      text: 'La inscripción volverá a estado Activa. Los vínculos a grupos de aula dados de baja no se restauran: si hace falta, hay que vincular al alumno nuevamente desde Asignaciones de aula.',
+      text: 'La inscripción volverá a estar activa. Si el alumno estaba en grupos de aula, hay que vincularlo nuevamente desde Asignaciones de aula.',
       confirmText: 'Sí, reactivar',
       cancelText: 'Cancelar',
     })

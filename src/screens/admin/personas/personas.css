@@ -224,7 +224,7 @@
 
 .btn-icon:hover { opacity: 1; }
 .btn-icon.danger { color: var(--eima-red); }
-.btn-icon.success { color: var(--eima-green); }
+.btn-icon.success { color: var(--eima-green); opacity: 1; }
 
 /* Validación en Tiempo Real (HU09, HU11) */
 .input-field.field-ok, .select-field.field-ok {

@@ -134,7 +134,7 @@ export function InscripcionForm({ inscripcion, onClose }) {
           materiaId: Number(formData.materiaId),
           clasesTotales: Number(formData.clasesTotales),
         })
-        toastSuccess({ text: 'Inscripción registrada. Estado Activa, clases tomadas 0 y monto pagado $0.' })
+        toastSuccess({ text: 'Inscripción registrada.' })
         onClose(true)
       }
     } catch (error) {
@@ -272,8 +272,7 @@ export function InscripcionForm({ inscripcion, onClose }) {
 
           {!isEditing && (
             <p className="inscHint">
-              Al confirmar, la inscripción se crea con estado Activa, clases tomadas en 0, monto pagado en $0
-              y fecha de inscripción del día de hoy.
+              Al confirmar, la inscripción se crea activa, con la fecha de hoy y sin clases tomadas ni pagos.
             </p>
           )}
 

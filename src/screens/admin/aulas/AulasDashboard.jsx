@@ -139,7 +139,7 @@ export function AulasDashboard() {
         toastSuccess({ text: 'Aula actualizada.' })
       } else {
         await createAula(payload)
-        toastSuccess({ text: 'Aula creada en estado Activa.' })
+        toastSuccess({ text: 'Aula creada.' })
       }
       cerrarForm()
       fetchData({ pagina: editing ? paginaActual : 1 })
@@ -275,7 +275,7 @@ export function AulasDashboard() {
         <div className="panelHeader">
           <div>
             <div className="panelTitle">Aulas</div>
-            <div className="panelSub">Catálogo de aulas del instituto (origen para las asignaciones)</div>
+            <div className="panelSub">Aulas disponibles del instituto</div>
           </div>
           <button type="button" className="btn primary" onClick={abrirAlta}>
             + Nueva aula
@@ -345,7 +345,7 @@ export function AulasDashboard() {
                           </button>
                           <button
                             type="button"
-                            className={`btn-icon ${activa ? 'danger' : ''}`}
+                            className={`btn-icon ${activa ? 'danger' : 'success'}`}
                             title={
                               bloqueada
                                 ? 'No se puede inactivar: tiene asignaciones abiertas'
@@ -355,7 +355,7 @@ export function AulasDashboard() {
                             }
                             onClick={() => handleToggleEstado(aula)}
                           >
-                            {activa ? '🚫' : '✓'}
+                            {activa ? '🚫' : '✅'}
                           </button>
                         </td>
                       </tr>
