@@ -125,7 +125,7 @@ export const router = createBrowserRouter([
           {
             path: 'materias',
             element: (
-              <RequireRole roles={ROLES_STAFF_Y_PROFESOR} redirectTo="/dashboard">
+              <RequireRole roles={ROLES_STAFF} redirectTo="/dashboard">
                 <MateriasDashboard />
               </RequireRole>
             ),
