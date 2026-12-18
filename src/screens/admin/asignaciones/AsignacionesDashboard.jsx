@@ -662,13 +662,15 @@ export function AsignacionesDashboard() {
                       Vigencia <span className="sortIndicator" aria-hidden="true">{indicadorOrden('vigencia')}</span>
                     </button>
                   </th>
+                  <th>Fecha asignación</th>
+                  <th>Fecha cierre</th>
                   <th className="actions-col">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {asignaciones.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="emptyState">
+                    <td colSpan="9" className="emptyState">
                       No se encontraron asignaciones con los filtros actuales.
                     </td>
                   </tr>
@@ -706,6 +708,8 @@ export function AsignacionesDashboard() {
                           </div>
                         </td>
                         <td className="asigVigencia">{formatFechaHora(row.finVigencia)}</td>
+                        <td className="asigVigencia">{formatFechaHora(row.fechaAsignacion)}</td>
+                        <td className="asigVigencia">{row.fechaCierre ? formatFechaHora(row.fechaCierre) : '—'}</td>
                         <td className="actions-col">
                           <button
                             type="button"
